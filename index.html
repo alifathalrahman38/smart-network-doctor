@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مهندس الشبكات الذكي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:25px 0}
+h1{color:#35d399;font-size:26px}
+.sub{color:#9ca3af}
+.card{background:#172235;border:1px solid #29384e;border-radius:16px;padding:18px;margin:15px 0}
+h3{margin-top:0;color:#60a5fa}
+button{width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;background:#059669;color:white;font-size:17px;font-weight:bold}
+button:disabled{opacity:.6}
+.result{color:#34d399;line-height:2;white-space:pre-wrap}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #475569;background:#0b1220;color:white;font-size:16px}
+footer{text-align:center;color:#64748b;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:45px">🛡️</div>
+<h1>مهندس الشبكات الذكي</h1>
+<div class="sub">AI Smart Network Doctor</div>
+</header>
+
+<div class="card">
+<h3>📡 حالة الاتصال</h3>
+<div id="status">جاري قراءة حالة الجهاز...</div>
+<button onclick="checkConnection()">فحص اتصال الإنترنت</button>
+<div class="result" id="connectionResult"></div>
+</div>
+
+<div class="card">
+<h3>🔍 معلومات الجهاز</h3>
+<div id="device"></div>
+<button onclick="deviceInfo()">تحديث المعلومات</button>
+</div>
+
+<div class="card">
+<h3>🌐 فحص عنوان الشبكة</h3>
+<input id="ip" placeholder="أدخل عنوان IP مثال 192.168.1.1">
+<button onclick="checkIP()">تحليل العنوان</button>
+<div class="result" id="ipResult"></div>
+</div>
+
+<div class="card">
+<h3>🤖 مساعد مهندس الشبكات</h3>
+<div class="sub">اكتب المشكلة التي تواجهك:</div>
+<input id="problem" placeholder="مثلاً الإنترنت بطيء">
+<button onclick="diagnose()">تحليل المشكلة</button>
+<div class="result" id="diagnosis"></div>
+</div>
+
+<footer>Smart Network Doctor © 2026<br>الإصدار التجريبي الأول</footer>
+
+<script>
+function updateStatus(){
+document.getElementById('status').innerHTML=
+navigator.onLine?'🟢 الجهاز متصل بالشبكة':'🔴 الجهاز غير متصل بالشبكة';
+}
+function deviceInfo(){
+document.getElementById('device').innerHTML=
+'النظام: '+navigator.platform+'<br>'+
+'المتصفح: '+navigator.userAgent.slice(0,90)+'<br>'+
+'الاتصال: '+(navigator.onLine?'متصل':'غير متصل');
+}
+async function checkConnection(){
+let out=document.getElementById('connectionResult');
+out.textContent='جاري الفحص...';
+if(!navigator.onLine){
+out.textContent='لا يوجد اتصال بالشبكة.';
+return;
+}
+let start=Date.now();
+try{
+await fetch('https://www.gstatic.com/generate_204?x='+start,
+{mode:'no-cors',cache:'no-store'});
+out.textContent='تم الوصول إلى خادم الاختبار.\nزمن الاستجابة التقريبي: '+(Date.now()-start)+' ms\nملاحظة: هذا اختبار اتصال أولي وليس قياس سرعة الإنترنت.';
+}catch(e){
+out.textContent='تعذر الوصول إلى خادم الاختبار. تحقق من الإنترنت.';
+}
+}
+function checkIP(){
+let ip=document.getElementById('ip').value.trim();
+let out=document.getElementById('ipResult');
+let valid=/^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/.test(ip);
+if(!valid){out.textContent='عنوان IP غير صحيح.';return;}
+let a=ip.split('.').map(Number);
+out.textContent='العنوان صحيح.\n'+
+'الفئة: '+(a[0]===10||a[0]===192&&a[1]===168||a[0]===172&&a[1]>=16&&a[1]<=31?'عنوان خاص':'عنوان عام')+
+'\nملاحظة: لم يتم اختبار الوصول إلى الجهاز فعلياً.';
+}
+function diagnose(){
+let p=document.getElementById('problem').value.trim();
+let out=document.getElementById('diagnosis');
+if(!p){out.textContent='اكتب وصف المشكلة أولاً.';return;}
+let s=p.toLowerCase();
+if(s.includes('بطء')||s.includes('بطيء')){
+out.textContent='خطوات التشخيص:\n1- افحص سرعة الإنترنت.\n2- افحص استهلاك الخطوط.\n3- راجع CPU في MikroTik.\n4- افحص الكابلات والسويتشات.';
+}else if(s.includes('انقطاع')||s.includes('فصل')){
+out.textContent='خطوات التشخيص:\n1- افحص مصدر الكهرباء.\n2- افحص حالة WAN.\n3- افحص Gateway.\n4- راجع سجلات MikroTik.';
+}else{
+out.textContent='تم استلام المشكلة: '+p+'\nنحتاج معلومات إضافية لتحديد السبب.';
+}
+}
+window.addEventListener('online',updateStatus);
+window.addEventListener('offline',updateStatus);
+updateStatus();
+deviceInfo();
+</script>
+</body>
+</html>
